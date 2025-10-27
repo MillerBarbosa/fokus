@@ -7,12 +7,17 @@ const displayTimer = document.querySelector('#timer');
 const banner = document.querySelector('.app__image');
 const titulo = document.querySelector('.app__title');
 const botoes = document.querySelectorAll('.app__card-button');
+const iniciarOuPausarBtn = document.querySelector('#start-pause span');
 const musicaFocoInput = document.querySelector('#alternar-musica');
 const musica = new Audio('/sons/luna-rise-part-one.mp3');
+const tempoNaTela = document.querySelector('#timer');
 const startPauseBtn = document.querySelector('#start-pause');
 musica.loop.true;
+const audioPlay = new Audio('./sons/play.wav');
+const audioPause = new Audio('./sons/pause.mp3');
+const audioBeep = new Audio('./sons/beep.mp3');
 
-let tempoDecorrido = 5;
+let tempoDecorrido = 1500;
 let intervaloId = null;
 
 musicaFocoInput.addEventListener('change', () => {
@@ -29,23 +34,27 @@ const duracaoDescansoCurto = 300;
 const duracaoDescansoLongo = 90;
 
 focoBtn.addEventListener('click', () => {
+    tempoDecorrido = 1500;
     alterarContexto('foco');
     focoBtn.classList.add('active');
 });
 
 curtoBtn.addEventListener('click', () => {
+    tempoDecorrido = 300;
     alterarContexto('descanso-curto');
     curtoBtn.classList.add('active')
 });
 
 
 longoBtn.addEventListener('click', () => {
+    tempoDecorrido = 900;
     alterarContexto('descanso-longo');
     longoBtn.classList.add('active')
 });
 
 
 function alterarContexto(contexto) {
+    mostrarTempo();
     botoes.forEach(function (contexto) {
         contexto.classList.remove('active')
     });
@@ -74,14 +83,42 @@ function alterarContexto(contexto) {
 
 const contagemRegressiva = () => {
     if (tempoDecorrido <= 0) {
-        alert('Acabou o tempo');
+        audioBeep.play();
+        alert('Tempo finalziado');
+        zerar();
+        return
     }
     tempoDecorrido--;
-    console.log('Temporizador: ' + tempoDecorrido);
+    mostrarTempo();
 }
 
-startPauseBtn.addEventListener('click', iniciar);
+startPauseBtn.addEventListener('click', iniciarOuPausar);
 
-function iniciar() {
+function iniciarOuPausar() {
+    if (intervaloId) {
+        audioPause.play();
+        zerar();
+        return;
+    }
+    audioPlay.play();
     intervaloId = setInterval(contagemRegressiva, 1000);
+    iniciarOuPausarBtn.textContent = "Pausar";
 }
+
+
+function zerar() {
+    clearInterval(intervaloId);
+    iniciarOuPausarBtn.textContent = "Começar";
+    intervaloId = null;
+}
+
+function mostrarTempo() {
+    const tempo = new Date(tempoDecorrido * 1000);
+    const tempoFormatado = tempo.toLocaleTimeString('pt-BR', {
+        minute: '2-digit',
+        second: '2-digit'
+    });
+    tempoNaTela.innerHTML = `${tempoFormatado}`;
+}
+
+mostrarTempo();
